@@ -5,7 +5,7 @@
 Holding a few index baskets across chains means checking five dashboards: what each wallet is worth, which basket has drifted off its target mix, and whether the rebalancing robots did anything about it. Basket Watch does that every morning and answers questions in plain English:
 
 > **Morning digest: 1 thing needs you**
-> - **owner** has **$4.68**, up 0.21% since yesterday.
+> - **user-1** has **$4.68**, up 0.21% since yesterday.
 > - **Balanced** (Robinhood Chain) is **dsUSDG +5.1 pts** off target. The keeper isn't trading it because the US stock market is closed, and it checks again at the open.
 > - **Market:** BTC $46,656 · ETH $1,550 · LINK $7.86 · ARB $0.11
 
@@ -104,7 +104,7 @@ openclaw --profile bw cron add --name morning-digest --agent main --cron "0 8 * 
   --announce --channel telegram --to <your-chat-id>
 ```
 
-Then, in Telegram: `watch 0x… as main`, `catch me up`, `what did the robots do?`, `price of BTC and ETH`.
+Then, in Telegram: `watch <wallet address> as user-1`, `catch me up`, `what did the robots do?`, `price of BTC and ETH`.
 
 ## Disclosures
 
