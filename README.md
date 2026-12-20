@@ -97,6 +97,11 @@ $C channels.telegram.dmPolicy pairing
 ./install-skill.sh
 ./run-gateway.sh                                  # reads .env.local
 # DM your bot, then: openclaw --profile bw pairing approve telegram <CODE>
+
+# 7. The morning digest, every day at 8:00 (your chat id is in the pairing output)
+openclaw --profile bw cron add --name morning-digest --agent main --cron "0 8 * * *" --tz America/New_York \
+  --message "Morning digest: use the basket-watch skill, run the digest, and write it the way the skill says." \
+  --announce --channel telegram --to <your-chat-id>
 ```
 
 Then, in Telegram: `watch 0x… as main`, `catch me up`, `what did the robots do?`, `price of BTC and ETH`.
