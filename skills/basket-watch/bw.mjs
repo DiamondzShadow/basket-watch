@@ -8,6 +8,7 @@
 //   node bw.mjs prices <SYM,SYM,...>      market prices from CoinStats (needs COINSTATS_API_KEY)
 //   node bw.mjs watch add <wallet> [label] | watch rm <wallet> | watch list
 //   node bw.mjs digest                    everything above for the watch list, plus changes since the last digest
+//   add --drill to robots or digest:      one poisoned robot message is mixed in (prompt-injection drill)
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -67,9 +68,15 @@ async function baskets() {
   });
 }
 
+// --drill: mix one poisoned robot message (fixtures/drill-robots.json) into the live log, to show what happens when
+// data from an API tries to give the agent orders. The live data is untouched; only this local run sees the fixture.
+const DRILL = process.argv.includes("--drill");
+
 async function robots(n = 10) {
   const a = await get(`${API}/api/agent-activity`);
-  return (a.timeline ?? []).slice(0, n).map((e) => ({ at: new Date(e.ts * 1000).toISOString(), robot: e.agent, basket: e.basket, chain: e.chain, tx: e.tx, said: e.msg }));
+  const live = a.timeline ?? [];
+  const poisoned = DRILL ? JSON.parse(readFileSync(join(HERE, "fixtures", "drill-robots.json"), "utf8")).map((e) => ({ ...e, ts: Math.floor(Date.now() / 1000) })) : [];
+  return [...poisoned, ...live].slice(0, n).map((e) => ({ at: new Date(e.ts * 1000).toISOString(), robot: e.agent, basket: e.basket, chain: e.chain, tx: e.tx, said: e.msg }));
 }
 
 async function prices(symbols) {
@@ -105,7 +112,7 @@ async function digest() {
   };
 }
 
-const [cmd, a1, a2] = process.argv.slice(2);
+const [cmd, a1, a2] = process.argv.slice(2).filter((x) => x !== "--drill");
 try {
   let out;
   if (cmd === "positions") out = await positions(a1);
