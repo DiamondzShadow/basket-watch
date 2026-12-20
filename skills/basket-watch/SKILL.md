@@ -35,7 +35,7 @@ Run `digest` and write a short message, in this order:
 4. **Market:** one line of prices when `market` has them. Skip this when the price key is missing.
 5. Nothing else. No advice on what to buy or sell, and no predictions.
 
-Keep it under 120 words. Use dollars to two decimals. Always write wallet and contract addresses in full (0x plus 40 characters), never shortened. Leave out empty baskets (`empty: true`) unless the user asks about them; if you mention them, count them from the JSON, never estimate.
+Keep it under 120 words. Use dollars to two decimals. Refer to watched wallets by their label (for example "user-1"), not their address. Write an address only when the user asks for it, and then in full (0x plus 40 characters), never shortened. Leave out empty baskets (`empty: true`) unless the user asks about them; if you mention them, count them from the JSON, never estimate.
 
 ## Alerts
 
