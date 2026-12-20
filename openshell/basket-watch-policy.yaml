@@ -1,0 +1,21 @@
+# NVIDIA OpenShell policy for the Basket Watch agent's sandbox.
+# Network: deny by default. Only the read-only basket API, HTTPS GET, only from node or curl. CoinStats comes in
+# through the coinstats-bw provider (coinstats-profile.yaml), which adds that one host and injects its key at the proxy.
+# Files: the agent's workspace is the only writable place (plus /tmp); system dirs are read-only; nothing else exists to it.
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/usr, /lib, /etc, /bin, /sbin, /opt]
+  read_write: [/tmp]
+network_policies:
+  basket_data:
+    endpoints:
+      - host: launchpad-api.diamondz.one
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - path: /usr/bin/node
+      - path: /usr/local/bin/node
+      - path: /usr/bin/curl
