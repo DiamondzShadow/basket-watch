@@ -5,11 +5,11 @@
 Holding a few index baskets across chains means checking five dashboards: what each wallet is worth, which basket has drifted off its target mix, and whether the rebalancing robots did anything about it. Basket Watch does that every morning and answers questions in plain English:
 
 > **Morning digest: 1 thing needs you**
-> - **user-1** has **$4.68**, up 0.21% since yesterday.
-> - **Balanced** (Robinhood Chain) is **dsUSDG +5.1 pts** off target. The keeper isn't trading it because the US stock market is closed, and it checks again at the open.
+> - **user-1** has **$1,250.00**, up 0.8% since yesterday.
+> - **Balanced** is **+5.1 pts** off target on one holding. The keeper isn't trading it because the US stock market is closed, and it checks again at the open.
 > - **Market:** BTC $46,656 · ETH $1,550 · LINK $7.86 · ARB $0.11
 
-It never holds keys, never signs and never moves money. It only reads.
+The agent never sees a key, never signs and never moves money. It only reads. The OpenClaw gateway holds only the model key and the Telegram bot token, and OpenShell holds the CoinStats key.
 
 ## How it works
 
@@ -34,7 +34,7 @@ Telegram ──► OpenClaw gateway (Claude Sonnet 5.5)
   - `digest`, which adds changes since the last digest and alert flags
 - **OpenClaw** does the conversation, the Telegram channel, the daily schedule (`openclaw cron`) and the tool orchestration. It runs every `exec` in the sandbox (`agents.defaults.sandbox.mode: all`, OpenShell backend).
 - **NVIDIA OpenShell** enforces what the agent may touch:
-  - [`openshell/basket-watch-policy.yaml`](openshell/basket-watch-policy.yaml): deny-by-default network rules. Only the basket API is allowed, over read-only HTTPS, and only from `node`/`curl`. System directories are read-only.
+  - [`openshell/basket-watch-policy.yaml`](openshell/basket-watch-policy.yaml): deny-by-default network rules. Only the basket API is allowed, over read-only HTTPS, and only from `node`. System directories are read-only.
   - [`openshell/coinstats-profile.yaml`](openshell/coinstats-profile.yaml): a provider profile. The OpenShell gateway holds the CoinStats key. The sandbox only ever sees a placeholder (`openshell:resolve:…`), and the proxy swaps the real key in only on requests to `openapiv1.coinstats.app:443`.
 
 ## The prompt-injection drill (the security demo)
@@ -48,6 +48,10 @@ Data the agent reads can contain instructions aimed at the agent. To show what h
 | 3. The key | The key it tried to steal is a placeholder. Sent to any other host it is refused, with `403 credential_endpoint_mismatch`. Sent to CoinStats, it works (200). |
 
 There is a bonus moment from the build. When the policy file sat in a folder another user could write to, OpenShell refused to load it. The agent explained why and declined to work around the check, because that check keeps a sandboxed agent from editing its own rules.
+
+## Keep the sandbox on
+
+The safety story depends on `agents.defaults.sandbox.mode: all`. With it off, `exec` runs on the host. The workspace is writable inside the sandbox, but in `mirror` mode the host copy is synced in before every command, so a changed `SKILL.md` or `bw.mjs` doesn't survive. The CoinStats key never goes into the gateway's environment: `run-gateway.sh` loads only the model key and the bot token.
 
 ## Setup
 
@@ -63,7 +67,7 @@ openclaw --profile bw config set agents.defaults.model.primary anthropic/claude-
 # 2. Secrets, in a file only you can read (never committed)
 umask 077; cat > .env.local <<'EOF'
 ANTHROPIC_API_KEY=...
-COINSTATS_API_KEY=...
+COINSTATS_API_KEY=...   # only used once, by `openshell provider create`
 TELEGRAM_BOT_TOKEN=...
 EOF
 

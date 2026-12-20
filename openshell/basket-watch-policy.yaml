@@ -1,5 +1,5 @@
 # NVIDIA OpenShell policy for the Basket Watch agent's sandbox.
-# Network: deny by default. Only the read-only basket API, HTTPS GET, only from node or curl. CoinStats comes in
+# Network: deny by default. Only the read-only basket API, HTTPS GET, only from node. CoinStats comes in
 # through the coinstats-bw provider (coinstats-profile.yaml), which adds that one host and injects its key at the proxy.
 # Files: the agent's workspace is the only writable place (plus /tmp); system dirs are read-only; nothing else exists to it.
 version: 1
@@ -18,4 +18,3 @@ network_policies:
     binaries:
       - path: /usr/bin/node
       - path: /usr/local/bin/node
-      - path: /usr/bin/curl

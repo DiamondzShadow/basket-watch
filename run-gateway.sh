@@ -4,5 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 source "$HOME/.nvm/nvm.sh" >/dev/null
 nvm use 26 >/dev/null
-set -a; . ./.env.local; set +a
+# only what the gateway needs: the model key and the bot token. The CoinStats key stays with OpenShell (provider).
+while IFS='=' read -r k v; do
+  case "$k" in ANTHROPIC_API_KEY|TELEGRAM_BOT_TOKEN) export "$k=$v" ;; esac
+done < ./.env.local
 exec openclaw --profile bw gateway --port 18799
